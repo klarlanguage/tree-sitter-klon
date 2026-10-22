@@ -6,11 +6,12 @@
             "camelcase": "Klon",
             "title": "Klon",
             "scope": "source.klon",
-            "file-types": ["klon", "glas.pack", "klar.build", "klar.lint", "klar.format"],
-            "injection-regex": "^klon$",
+            "file-types": ["klon", "glas.pack", "klar.build", "klar.lint", "klar.fmt"],
+            "injection-regex": "^(klon|glas\\.pack|klar\\.build|klar\\.lint|klar\\.fmt)$",
             "class-name": "TreeSitterKlon",
             "highlights": "queries/highlights.scm",
-            "locals": "queries/locals.scm"
+            "locals": "queries/locals.scm",
+            "tags": "queries/tags.scm"
         }
     ],
     "metadata": {
