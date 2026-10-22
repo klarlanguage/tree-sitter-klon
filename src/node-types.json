@@ -32,6 +32,10 @@
         "named": true
       },
       {
+        "type": "unquoted_string",
+        "named": true
+      },
+      {
         "type": "variable_ref",
         "named": true
       }

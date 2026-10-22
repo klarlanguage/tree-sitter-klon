@@ -18,7 +18,7 @@ export default grammar({
     word: $ => $.identifier,
     conflicts: $ => [[$.unquoted_string], [$.multiline_list, $.multiline_object]],
     rules: {
-        source_file: $ => choice($.value, $.multiline_object, $.multiline_list),
+        source_file: $ => choice($.multiline_object, $.multiline_list, $.value),
         // TODO: Nested block comments
         comment: () =>
             token(choice(seq('//', /.*/), seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/'))),
@@ -32,7 +32,8 @@ export default grammar({
                 $.inline_list,
                 $.inline_object,
                 $.variable_ref,
-                $.string_sequence
+                $.string_sequence,
+                $.unquoted_string
             ),
 
         // Literals
@@ -94,7 +95,7 @@ export default grammar({
                 choice(
                     alias(
                         // /[\p{L}\p{M}\p{N}\p{P}\p{S}\s]+/u
-                        token.immediate(prec(1, /[^'"\\$@:,\]}]+/u)),
+                        token.immediate(prec(1, /[^'"\\$@:,\]}{\]\n]+/u)),
                         $.string_text_fragment
                     ),
                     alias(stringEscape($), $.string_escape)

@@ -8,15 +8,15 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "value"
-        },
-        {
-          "type": "SYMBOL",
           "name": "multiline_object"
         },
         {
           "type": "SYMBOL",
           "name": "multiline_list"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "value"
         }
       ]
     },
@@ -92,6 +92,10 @@
         {
           "type": "SYMBOL",
           "name": "string_sequence"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "unquoted_string"
         }
       ]
     },
@@ -435,7 +439,7 @@
                 "value": 1,
                 "content": {
                   "type": "PATTERN",
-                  "value": "[^'\"\\\\$@:,\\]}]+",
+                  "value": "[^'\"\\\\$@:,\\]}{\\]\\n]+",
                   "flags": "u"
                 }
               }
