@@ -8,7 +8,7 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
-let stringEscape, stringTextFragment
+let stringEscape
 
 export default grammar({
     name: 'klon',
@@ -66,27 +66,27 @@ export default grammar({
                         )
                     )
                 )),
-        (stringTextFragment = /** @param {string} disallow */ disallow =>
-            token.immediate(prec(1, new RegExp(`[^${disallow}]+`)))),
         []),
         string_literal: $ =>
             choice($.single_quoted_string, $.double_quoted_string, $.wrap_string),
         wrap_string: $ =>
             choice($.single_quoted_wrap_string, $.double_quoted_wrap_string),
-        single_quoted_string: $ => seq("'", repeat($.single_quoted_string_fragment), "'"),
-        double_quoted_string: $ => seq('"', repeat($.double_quoted_string_fragment), '"'),
+        single_quoted_string: $ =>
+            seq("'", repeat($._single_quoted_string_fragment), "'"),
+        double_quoted_string: $ =>
+            seq('"', repeat($._double_quoted_string_fragment), '"'),
         single_quoted_wrap_string: $ =>
-            seq(">'", repeat($.single_quoted_string_fragment), "'"),
+            seq(">'", repeat($._single_quoted_string_fragment), "'"),
         double_quoted_wrap_string: $ =>
-            seq('>"', repeat($.double_quoted_string_fragment), '"'),
-        single_quoted_string_fragment: $ =>
+            seq('>"', repeat($._double_quoted_string_fragment), '"'),
+        _single_quoted_string_fragment: $ =>
             choice(
-                alias(stringTextFragment("\n'\\\\"), $.string_text_fragment),
+                alias(token.immediate(prec(1, /[^\n'\\]+/)), $.string_text_fragment),
                 alias(stringEscape($, "'"), $.string_escape)
             ),
-        double_quoted_string_fragment: $ =>
+        _double_quoted_string_fragment: $ =>
             choice(
-                alias(stringTextFragment('{"\\\\'), $.string_text_fragment),
+                alias(token.immediate(prec(1, /[^{"\\]+/)), $.string_text_fragment),
                 $.variable_ref,
                 alias(stringEscape($, '"', '$'), $.string_escape)
             ),
@@ -115,7 +115,13 @@ export default grammar({
 
         // Object
         object_key_part: $ =>
-            choice($.numeric_literal, $.string_literal, $.bool_literal, $.none_literal),
+            choice(
+                $.numeric_literal,
+                $.string_literal,
+                $.bool_literal,
+                $.none_literal,
+                $.identifier
+            ),
         object_key_path: $ =>
             seq($.object_key_part, repeat1(seq('.', $.object_key_part))),
         object_key: $ => seq(choice($.object_key_path, $.object_key_part), ':'),
