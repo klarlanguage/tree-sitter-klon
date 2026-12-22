@@ -50,7 +50,7 @@ export default grammar({
         // String
         // Mostly taken from tree-sitter-klar
         ...((stringEscape =
-            // See https://github.com/ProCode-Software/klar/tree/main/internal/lexer/string.go
+            // See https://github.com/klarlanguage/klar/tree/main/internal/lexer/string.go
             /** @param {any} $ @param {string[]} extraChars */
             ($, ...extraChars) =>
                 token.immediate(
