@@ -66,7 +66,7 @@ export default grammar({
                         )
                     )
                 )),
-        []),
+        {}),
         string_literal: $ =>
             choice($.single_quoted_string, $.double_quoted_string, $.wrap_string),
         wrap_string: $ =>
@@ -95,7 +95,8 @@ export default grammar({
                 choice(
                     alias(
                         // /[\p{L}\p{M}\p{N}\p{P}\p{S}\s]+/u
-                        token.immediate(prec(1, /[^'"\\$@:,\]}{\]\n]+/u)),
+                        // oxlint-disable-next-line no-useless-escape
+                        token.immediate(prec(1, /[^'"\\$@:,\]}{\[\n]+/u)),
                         $.string_text_fragment
                     ),
                     alias(stringEscape($), $.string_escape)
@@ -124,39 +125,38 @@ export default grammar({
             ),
         object_key_path: $ =>
             seq($.object_key_part, repeat1(seq('.', $.object_key_part))),
-        object_key: $ => seq(choice($.object_key_path, $.object_key_part), ':'),
+        object_key: $ => choice($.object_key_path, $.object_key_part),
 
         multiline_object: $ =>
             seq(
                 $.indent,
                 // TODO: Is \n needed before multiline_object
                 repeat1(
-                    choice(
-                        seq($.object_key, optional(choice($.value, $.multiline_object))),
-                        $.spread
+                    seq(
+                        choice(
+                            seq($.object_key, ':', choice($.value, $.multiline_object)),
+                            $.spread
+                        ),
+                        '\n'
                     )
                 ),
                 $.dedent
             ),
 
         // List
-        multiline_list: $ => seq($.indent, repeat1(choice($.value, $.spread)), $.dedent),
+        multiline_list: $ =>
+            seq($.indent, repeat1(seq(choice($.value, $.spread), '\n')), $.dedent),
 
         // See:
         // - https://github.com/tree-sitter/tree-sitter-javascript/blob/master/grammar.js#L643
         // - https://github.com/tree-sitter/tree-sitter-go/blob/master/grammar.js#L800
         // - https://github.com/gleam-lang/tree-sitter-gleam/blob/main/grammar.js#L469
-        inline_list: $ =>
-            seq(
-                '[',
-                optional(seq(commaSep(choice($.value, $.spread), true), optional(','))),
-                ']'
-            ),
+        inline_list: $ => seq('[', sep(choice($.value, $.spread), ',', true), ']'),
         inline_object: $ =>
             seq(
                 '{',
                 sep(
-                    choice(seq($.object_key, optional($.value)), $.spread),
+                    choice(seq($.object_key, ':', $.value), $.spread),
                     choice(',', '\n'),
                     true
                 ),

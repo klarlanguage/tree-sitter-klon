@@ -36,7 +36,10 @@
 [
   "true"
   "false"
-  "none"
+  ;"none"
 ] @constant.builtin
 
-(object_key_identifier) @property
+(object_key_part (identifier) @property)
+
+(class_ref
+  (identifier) @attribute) ; TODO: Haven't decided on this

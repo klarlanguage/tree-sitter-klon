@@ -305,6 +305,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "none_literal",
           "named": true
         },
